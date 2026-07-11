@@ -2,20 +2,17 @@
 
 import base64
 import io
-import tempfile
-from pathlib import Path
-from typing import Optional
 
 import torch
 import torchaudio
 from loguru import logger
 from pydub import AudioSegment
 from transformers import (
-    SeamlessM4Tv2ForTextToText,
-    SeamlessM4Tv2ForSpeechToText, 
-    SeamlessM4Tv2ForTextToSpeech,
-    SeamlessM4Tv2ForSpeechToSpeech,
     AutoProcessor,
+    SeamlessM4Tv2ForSpeechToSpeech,
+    SeamlessM4Tv2ForSpeechToText,
+    SeamlessM4Tv2ForTextToSpeech,
+    SeamlessM4Tv2ForTextToText,
 )
 
 from .config import settings
@@ -33,8 +30,8 @@ class SeamlessTranslator:
         self.s2t_model = None  # Speech to Text  
         self.t2s_model = None  # Text to Speech
         self.s2s_model = None  # Speech to Speech
-        self.processor: Optional[AutoProcessor] = None
-        self.device: Optional[torch.device] = None
+        self.processor: AutoProcessor | None = None
+        self.device: torch.device | None = None
         self.torch_dtype = None
         self._loaded = False
 
