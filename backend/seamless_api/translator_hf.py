@@ -43,7 +43,7 @@ class SeamlessTranslator:
         if self._loaded:
             return
 
-        model_name = "facebook/seamless-m4t-v2-large"
+        model_name = settings.MODEL_NAME
         logger.info(f"Loading HuggingFace model: {model_name}")
         logger.info(f"Device: {settings.DEVICE}, dtype: {settings.TORCH_DTYPE}")
 

@@ -1,53 +1,47 @@
 services:
-  dev-translator:
+  translator:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    image: ${TRANSLATOR_IMAGE:-dev-translator:cpu}
+    ports:
+      - "${PORT:-7104}:8104"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8104
+      DEVICE: cpu
+      TORCH_DTYPE: float32
+      API_KEY: ${API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      MODEL_CACHE_DIR: /models/huggingface
+      HF_HOME: /models/huggingface
+    volumes:
+      - ${HF_CACHE_PATH:-${HOME}/.cache/huggingface}:/models/huggingface
+    restart: unless-stopped
+
+  translator-nvidia:
+    profiles: [nvidia]
     build:
       context: .
-      dockerfile: docker/Dockerfile.core
-      args:
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
-    image: ${CORE_IMAGE:-devkit-core:local}
-    working_dir: /workspace
-    ipc: host
-    ulimits:
-      memlock: -1
-      stack: 67108864
-    stdin_open: true
-    tty: true
-    volumes:
-      - models:/models
-      - hf-cache:/home/dev/.cache/huggingface
-      - torch-cache:/home/dev/.cache/torch
-      - uv-cache:/home/dev/.cache/uv
-      - .:/workspace:cached
+      dockerfile: Dockerfile.hf
+    image: ${TRANSLATOR_NVIDIA_IMAGE:-dev-translator:nvidia}
     ports:
-      - "${API_PORT:-8000}:${API_PORT:-8000}"
+      - "${PORT:-7104}:8104"
     environment:
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-      - HOME=/home/dev
-      - HF_HOME=/home/dev/.cache/huggingface
-      - TRANSFORMERS_CACHE=/home/dev/.cache/huggingface
-      - TORCH_HOME=/home/dev/.cache/torch
-      - API_HOST=0.0.0.0
-      - API_PORT=${API_PORT:-8000}
-      - BACKEND_PORT=${BACKEND_PORT:-8104}
-      - BACKEND_URL=${BACKEND_URL:-http://localhost:${BACKEND_PORT:-8104}}
-      # Backend process (Python) config
-      - BACKEND_CMD=/bin/bash
-      - BACKEND_ARGS=-lc cd /workspace/backend && HOST=0.0.0.0 PORT=${BACKEND_PORT:-8104} python3 -m seamless_api.main
-      - BACKEND_WORKDIR=/workspace/backend
-      - BACKEND_HEALTH_PATH=/health
+      HOST: 0.0.0.0
+      PORT: 8104
+      DEVICE: cuda
+      TORCH_DTYPE: ${TORCH_DTYPE:-float16}
+      API_KEY: ${API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      MODEL_CACHE_DIR: /models/huggingface
+      HF_HOME: /models/huggingface
+    volumes:
+      - ${HF_CACHE_PATH:-${HOME}/.cache/huggingface}:/models/huggingface
+    ipc: host
     deploy:
       resources:
         reservations:
           devices:
             - capabilities: [gpu]
-    user: "${UID:-1000}:${GID:-1000}"
-    command: ["bash", "-lc", "cd /workspace/backend && HOST=0.0.0.0 PORT=${BACKEND_PORT:-8104} python3 -m seamless_api.main & sleep 5 && cd /workspace && cargo run --bin dev-translator"]
-
-volumes:
-  models:
-  hf-cache:
-  torch-cache:
-  uv-cache:
+    restart: unless-stopped

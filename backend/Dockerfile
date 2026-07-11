@@ -30,7 +30,7 @@ ENV VIRTUAL_ENV="/app/.venv"
 RUN uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 
 # Install seamless_communication and other dependencies
-RUN uv pip install .
+RUN uv pip install '.[inference]'
 
 # Create model cache directory
 RUN mkdir -p /app/models

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 from enum import Enum
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -75,11 +75,7 @@ def supported_languages_for_task(task: TaskType, direction: str) -> list[str]:
         return []
 
     return sorted(
-        [
-            code
-            for code, meta in LANGUAGE_MATRIX.items()
-            if needed in (meta.get(caps_key) or set())
-        ]
+        [code for code, meta in LANGUAGE_MATRIX.items() if needed in (meta.get(caps_key) or set())]
     )
 
 
@@ -130,3 +126,20 @@ class TranslationResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     """Health check response."""
+
+    status: str
+    model: str
+    device: str
+
+
+class SimpleTranslationRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    source_lang: str = "eng"
+    target_lang: str = "spa"
+
+
+class JobResponse(BaseModel):
+    id: str
+    status: str
+    result: dict | None = None
+    error: str | None = None

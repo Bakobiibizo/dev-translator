@@ -7,14 +7,19 @@ readme = "README.md"
 requires-python = ">=3.10,<3.12"
 dependencies = [
     "fastapi[standard]>=0.115.0",
-    "pydub>=0.25.1",
     "loguru>=0.7.2",
     "python-dotenv>=1.0.0",
-    # SeamlessM4T from Facebook Research
-    "seamless_communication @ git+https://github.com/facebookresearch/seamless_communication.git",
+    "python-multipart>=0.0.18",
 ]
 
 [project.optional-dependencies]
+inference = [
+    "pydub>=0.25.1",
+    "torch>=2.1",
+    "torchaudio>=2.1",
+    "transformers>=4.36",
+    "sentencepiece>=0.2",
+]
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.24.0",
@@ -41,6 +46,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
